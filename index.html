@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>极光圣诞树 · 穿越星门</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Smooth startup preloader veil -->
+      <div id="preloader" class="preloader">
+        <div class="preloader-star">✦</div>
+        <p class="preloader-text">正在校准深空星轨与极光星门…</p>
+      </div>
+
+      <canvas id="webgl-canvas"></canvas>
+
+      <!-- Act 1: Pure Starlight Constellation Stargate Prompt -->
+      <div id="stargate-ui" class="stargate-ui">
+        <div class="stargate-top-caption">
+          <span class="stargate-eyebrow">STARLIGHT AURORA PORTAL · 2026</span>
+          <p class="stargate-poem">万千星尘织就星门，穿过星环即见极光冬夜</p>
+        </div>
+
+        <div class="stargate-bottom-cta">
+          <button id="stargate-enter-btn" class="gilded-enter-btn" type="button">
+            <span>穿越星尘之门 · 步入极光圣诞夜</span>
+            <span class="btn-star">✦</span>
+          </button>
+          <p class="stargate-subtip">移动鼠标轻赏深空星尘环带 · 点击星门或按钮即可启程</p>
+        </div>
+      </div>
+
+      <!-- Floating Luxury Crystal Bauble Hover Tooltip -->
+      <div id="orb-tooltip" class="orb-tooltip hidden">
+        <span class="orb-tooltip-num" id="orb-tooltip-num">✦ 01</span>
+        <span class="orb-tooltip-title" id="orb-tooltip-title"></span>
+      </div>
+
+      <!-- Floating Distant Mountain Starlight Tooltip -->
+      <div id="mountain-tooltip" class="orb-tooltip mountain-tooltip hidden">
+        <span class="orb-tooltip-num">✦ 远山微光</span>
+        <span class="orb-tooltip-title">轻触点亮那束星光</span>
+      </div>
+
+      <!-- Act 3 & 4: Minimalist Floating HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top-left">
+          <div class="hud-badge" id="orb-counter" title="点击圣诞树上的高定记忆水晶球">
+            <span class="hud-star">✦</span>
+            <span id="orb-count-text">0 / 9</span>
+            <span class="hud-label">记忆水晶</span>
+          </div>
+          <button id="customize-btn" class="icon-pill customize-pill" type="button" title="上传自己的 9 张照片、背景音乐与告白文案">
+            <span class="pill-icon">✧</span>
+            <span>定制</span>
+          </button>
+        </div>
+
+        <div class="hud-top-right">
+          <button id="reset-view-btn" class="icon-pill" type="button" title="复位视角并将两个小人转回正面">
+            <span class="pill-icon reset-icon">↺</span>
+            <span>复位视角</span>
+          </button>
+          <button id="audio-toggle-btn" class="icon-pill" type="button" title="播放 / 静音音乐">
+            <span class="audio-bars" id="audio-bars">
+              <i></i><i></i><i></i>
+            </span>
+            <span id="audio-label">星夜八音盒</span>
+          </button>
+        </div>
+
+        <!-- Post-Stargate Floating Calligraphic Greeting Banner -->
+        <div id="merry-christmas-banner" class="merry-christmas-banner hidden" aria-hidden="true">
+          <span class="mc-ornament">✦ · ❄ · ✦</span>
+          <h1 class="mc-title">Merry Christmas</h1>
+          <span class="mc-sub">AURORA WINTER NIGHT · 2026</span>
+        </div>
+
+        <div class="hud-bottom-center">
+          <div class="hud-whisper-bar" id="hud-whisper-bar">
+            <span class="whisper-star">✦</span>
+            <p class="hud-tip" id="hud-tip">旋镜赏星芒 · 拾枝间九枚水晶 · 轻触北极星或空格启封冬夜礼盒</p>
+            <span class="whisper-star">✦</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- Act 3: Gilded Polaroid Memory Modal with Crystal Orb Bloom Opening Animation -->
+      <div id="memory-modal" class="modal-backdrop hidden" aria-hidden="true">
+        <div class="orb-open-burst" id="orb-open-burst" aria-hidden="true">
+          <div class="orb-burst-ring orb-burst-ring-outer"></div>
+          <div class="orb-burst-ring orb-burst-ring-inner"></div>
+          <div class="orb-burst-star"></div>
+          <div class="orb-burst-sparks">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <div class="polaroid-card" id="polaroid-card">
+          <div class="polaroid-inner-frame">
+            <button class="modal-close" id="memory-close-btn" type="button" aria-label="关闭">×</button>
+            <div class="polaroid-photo-wrap">
+              <img id="memory-img" src="" alt="回忆照片" />
+              <div class="polaroid-shimmer"></div>
+            </div>
+            <div class="polaroid-meta">
+              <span class="polaroid-index" id="memory-index">MEMORY 01 / 09</span>
+              <span class="polaroid-ornament">✦</span>
+              <span class="polaroid-date" id="memory-date">2026.12.25</span>
+            </div>
+            <h3 class="polaroid-title" id="memory-title"></h3>
+            <p class="polaroid-caption" id="memory-caption"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Act 4a: Distant Mountain Starlight Secret Reveal -->
+      <div id="mountain-reveal-modal" class="modal-backdrop hidden" aria-hidden="true">
+        <div class="mountain-reveal-card" id="mountain-reveal-card">
+          <button class="modal-close" id="mountain-reveal-close-btn" type="button" aria-label="关闭">×</button>
+          <div class="mountain-reveal-rings" aria-hidden="true">
+            <span class="mr-ring mr-ring-1"></span>
+            <span class="mr-ring mr-ring-2"></span>
+          </div>
+          <span class="mountain-reveal-eyebrow">✦ · FROM THE FALLING METEOR RIDGE · ✦</span>
+          <h2 class="mountain-reveal-message" id="mountain-reveal-message">I love you</h2>
+          <p class="mountain-reveal-sub" id="mountain-reveal-sub">流星坠落的方向，也是我永远望向你的方向</p>
+          <button id="mountain-open-letter-btn" class="gilded-enter-btn mountain-letter-cta" type="button">
+            <span>拆开圣诞信笺</span>
+            <span class="btn-star">✉</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Act 4b: Collector's Finale - Velvet Wax-Sealed Envelope & Candlelit Parchment Letter -->
+      <div id="envelope-modal" class="modal-backdrop hidden" aria-hidden="true">
+        <div class="envelope-stage" id="envelope-stage">
+          <p class="envelope-banner">✦ 9 颗记忆星光已全部点亮 · 极光流星雨为你坠落 ✦</p>
+          <button class="wax-envelope" id="wax-envelope-btn" type="button">
+            <div class="envelope-gold-border"></div>
+            <div class="envelope-flap"></div>
+            <div class="envelope-body">
+              <div class="wax-seal">♥</div>
+              <span class="envelope-to" id="envelope-to">致亲爱的你</span>
+              <span class="envelope-hint">轻触火漆印，拆开圣诞信笺</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="letter-paper hidden" id="letter-paper">
+          <div class="letter-gold-frame">
+            <button class="modal-close letter-close" id="letter-close-btn" type="button" aria-label="关闭">×</button>
+            <div class="letter-header">
+              <span class="letter-ornament">✦ · ❄ · ✦</span>
+              <h2 id="letter-heading">致我最爱的你</h2>
+              <p class="letter-subtitle" id="letter-date-line">2026 年圣诞夜 · 北极光下</p>
+            </div>
+            <div class="letter-content" id="letter-content"></div>
+            <div class="letter-footer">
+              <span id="letter-signature"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Zero-Code Local Customizer Studio Modal -->
+      <div id="customizer-modal" class="modal-backdrop customizer-backdrop hidden" aria-hidden="true">
+        <div class="customizer-panel" id="customizer-panel" role="dialog" aria-label="定制专属极光圣诞树">
+          <div class="customizer-header">
+            <div class="customizer-title-group">
+              <span class="customizer-eyebrow">AURORA STUDIO · LOCAL CUSTOMIZER</span>
+              <h2 class="customizer-title">定制你的专属极光圣诞树</h2>
+              <p class="customizer-privacy-note">所有照片、音乐与文案均仅保存在你的本地浏览器中，不会上传至任何服务器</p>
+            </div>
+            <button class="modal-close customizer-close" id="customizer-close-btn" type="button" aria-label="关闭">×</button>
+          </div>
+
+          <div class="customizer-tabs" role="tablist">
+            <button class="customizer-tab active" data-tab="memories" type="button" role="tab">✦ 记忆水晶 (9)</button>
+            <button class="customizer-tab" data-tab="music" type="button" role="tab">♪ 背景音乐</button>
+            <button class="customizer-tab" data-tab="letter" type="button" role="tab">✉ 告白与信笺</button>
+          </div>
+
+          <div class="customizer-body">
+            <!-- Tab 1: 9 Memory Crystal Photos & Captions -->
+            <div class="customizer-pane active" id="customizer-pane-memories">
+              <div class="customizer-memory-grid" id="customizer-memory-grid"></div>
+            </div>
+
+            <!-- Tab 2: Custom BGM Upload -->
+            <div class="customizer-pane" id="customizer-pane-music">
+              <div class="customizer-music-box">
+                <div class="customizer-music-status">
+                  <span class="music-status-label">当前音源</span>
+                  <strong class="music-status-name" id="customizer-bgm-name">内置 · 星夜八音盒</strong>
+                </div>
+                <p class="customizer-hint">支持 MP3 / WAV / M4A / OGG 等常见本地音频，上传后将自动接管 3D 极光树与粒子的实时声波共振。</p>
+                <div class="customizer-music-actions">
+                  <label class="customizer-upload-btn" for="customizer-bgm-input">
+                    <span>♪ 选择本地音乐文件</span>
+                  </label>
+                  <input id="customizer-bgm-input" type="file" accept="audio/*" hidden />
+                  <button class="customizer-secondary-btn" id="customizer-bgm-reset-btn" type="button">恢复星夜八音盒</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Mountain Confession & Love Letter -->
+            <div class="customizer-pane" id="customizer-pane-letter">
+              <div class="customizer-form-grid">
+                <label class="customizer-field">
+                  <span>远山微光告白语</span>
+                  <input type="text" id="cust-mountain-msg" maxlength="40" placeholder="例如：I love you" />
+                </label>
+                <label class="customizer-field">
+                  <span>远山微光副标题</span>
+                  <input type="text" id="cust-mountain-sub" maxlength="80" placeholder="流星坠落的方向，也是我永远望向你的方向" />
+                </label>
+                <label class="customizer-field">
+                  <span>信封收件人称呼</span>
+                  <input type="text" id="cust-recipient" maxlength="24" placeholder="例如：亲爱的你" />
+                </label>
+                <label class="customizer-field">
+                  <span>信笺标题</span>
+                  <input type="text" id="cust-letter-heading" maxlength="32" placeholder="例如：致我最爱的你" />
+                </label>
+                <label class="customizer-field customizer-field-full">
+                  <span>信笺日期与场景副标题</span>
+                  <input type="text" id="cust-letter-dateline" maxlength="50" placeholder="2026 年圣诞夜 · 极光流星雨下" />
+                </label>
+                <label class="customizer-field customizer-field-full">
+                  <span>信笺正文（每行一段）</span>
+                  <textarea id="cust-letter-body" rows="6" placeholder="在这里写下你想对 TA 说的话，换行即分段…"></textarea>
+                </label>
+                <label class="customizer-field customizer-field-full">
+                  <span>落款签名</span>
+                  <input type="text" id="cust-letter-signature" maxlength="40" placeholder="永远偏爱你的我 ✦ 2026.12.25" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="customizer-footer">
+            <button class="customizer-danger-btn" id="customizer-reset-all-btn" type="button">恢复默认示例</button>
+            <button class="gilded-enter-btn customizer-save-btn" id="customizer-save-btn" type="button">
+              <span>保存并生效</span>
+              <span class="btn-star">✦</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
